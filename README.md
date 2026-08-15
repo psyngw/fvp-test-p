@@ -26,6 +26,8 @@ dyld: dependent dylib '/System/Library/Frameworks/AVFAudio.framework/AVFAudio'
 
 **修复**：`tools/patch_avfaudio_weak.py` 在构建后扫描 `Runner.app` 内所有 Mach-O，把 `AVFAudio` 的强链接 `LC_LOAD_DYLIB` 改成弱链接 `LC_LOAD_WEAK_DYLIB`。老系统上框架缺失被跳过（符号降级为 NULL，ObjC nil 消息 no-op）；iOS 17+ 正常加载。TrollStore 安装时会对全部二进制重签，补丁不影响签名。
 
+**状态：已打 AVFAudio 弱链接补丁，但 iOS 14 上仍启动闪退（缺另一个库，未定位）。** 详见测试记录指南 `fvp_alpha_test_codex_guide.md` 第 17 节。
+
 ## iOS 配置要点
 
 - 部署目标 `IPHONEOS_DEPLOYMENT_TARGET = 13.0`，兼容 iOS 14

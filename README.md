@@ -15,6 +15,17 @@
 - `assets/alpha_test.webm`：人工生成的透明背景 + 红色方块 VP9 Alpha WebM（512×512, 30fps, 3s）
 - 用 `ffprobe` 验证过：`codec_name=vp9`，`tags.alpha_mode=1`
 
+## iOS 14 兼容：AVFAudio 弱链接补丁
+
+**背景**：iOS 17 SDK 起，`AVAudioSession` 会被链接到 iOS 17 才引入的 `AVFAudio.framework`。老系统（iOS 14/15/16）没有该框架，dyld 启动即崩：
+
+```
+dyld: dependent dylib '/System/Library/Frameworks/AVFAudio.framework/AVFAudio'
+      not found for 'Runner.app/Runner'
+```
+
+**修复**：`tools/patch_avfaudio_weak.py` 在构建后扫描 `Runner.app` 内所有 Mach-O，把 `AVFAudio` 的强链接 `LC_LOAD_DYLIB` 改成弱链接 `LC_LOAD_WEAK_DYLIB`。老系统上框架缺失被跳过（符号降级为 NULL，ObjC nil 消息 no-op）；iOS 17+ 正常加载。TrollStore 安装时会对全部二进制重签，补丁不影响签名。
+
 ## iOS 配置要点
 
 - 部署目标 `IPHONEOS_DEPLOYMENT_TARGET = 13.0`，兼容 iOS 14

@@ -26,6 +26,13 @@ jobs:
       - name: Build iOS (unsigned)
         run: flutter build ios --release --no-codesign
 
+      - name: Patch AVFAudio to weak link (iOS 14/15/16 compat)
+        run: |
+          # iOS 17+ SDK 会把 AVAudioSession 自动链接到 iOS17 才有的 AVFAudio.framework，
+          # 老系统（如 iOS 14）没有该框架导致 dyld 启动即崩。
+          # 把强链接改成弱链接（LC_LOAD_WEAK_DYLIB），老系统上缺失即可跳过。
+          python3 tools/patch_avfaudio_weak.py build/ios/iphoneos/Runner.app
+
       - name: Package unsigned IPA
         run: |
           mkdir -p Payload
